@@ -13,13 +13,14 @@ use pocketmine\plugin\Plugin;
 use pocketmine\Server;
 use PrefixedLogger;
 use ReflectionClass;
+use function array_map;
 use function is_string;
 use function spl_object_id;
 
 /**
  * @template TResponseResult
  * @phpstan-type RawTextPlain array{text: string}
- * @phpstan-type RawTextTranslate array{translate: string}
+ * @phpstan-type RawTextTranslate array{translate: string, with?: array{rawtext: list<RawTextPlain>}}
  * @phpstan-type RawText list<RawTextPlain|RawTextTranslate>
  * @phpstan-type RawTextOrString (RawText|string)
  */
@@ -61,14 +62,17 @@ final class AwaitForm implements Form{
 		return is_string($component) ? $component : ["rawtext" => $component];
 	}
 
-	/** @return array{text: string} */
+	/** @return RawTextPlain */
 	public static function rawTextPlain(string $content) : array{
 		return ["text" => $content];
 	}
 
-	/** @return array{translate: string} */
-	public static function rawTextTranslate(string $content) : array{
-		return ["translate" => $content];
+	/**
+	 * @param list<string> $with
+	 * @return RawTextTranslate
+	 */
+	public static function rawTextTranslate(string $content, array $with = []) : array{
+		return $with === [] ? ["translate" => $content] : ["translate" => $content, "with" => self::rawTextOrString(array_map(self::rawTextPlain(...), $with))];
 	}
 
 	/**
