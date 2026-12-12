@@ -183,7 +183,7 @@ final class FormControl{
 	 * Tags evaluate how return values from controls must be represented.
 	 * @see ResponseProcessor::process() for more details.
 	 *
-	 * @param array{type: string, text: string}&array<string, mixed> $data
+	 * @param (array{type: string, text: string}&array<string, mixed>) $data
 	 * @param array<string, mixed> $tags
 	 */
 	private function __construct(
