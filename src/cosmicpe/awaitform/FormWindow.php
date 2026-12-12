@@ -51,7 +51,7 @@ final class FormWindow{
 		}
 		$response = yield from $this->manager->sendPlayerForm($player, [
 			"type" => "custom_form",
-			"title" => TextFormat::RESET . $this->title,
+			"title" => TextFormat::RESET . $this->title, // bedrock consums initial formatting code, convenient for RPs that use custom markers
 			"icon" => $this->icon,
 			"content" => $attributes[1],
 			"submit" => $this->submit_button_text

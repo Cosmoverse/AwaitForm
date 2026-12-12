@@ -39,7 +39,7 @@ final class MenuWindow{
 		}
 		$response = yield from $this->manager->sendPlayerForm($player, [
 			"type" => "form",
-			"title" => TextFormat::RESET . $this->title,
+			"title" => TextFormat::RESET . $this->title, // bedrock consums initial formatting code, convenient for RPs that use custom markers
 			"content" => $this->content,
 			"elements" => $attributes[0]
 		], ResponseProcessor::menu(), $attributes[1]);
