@@ -31,6 +31,7 @@ final class FormControl{
 	 * @param string $label
 	 * @param non-empty-list<string> $options
 	 * @param int $default
+	 * @param string|null $tooltip
 	 * @param array $tags
 	 * @return self
 	 */
@@ -47,6 +48,7 @@ final class FormControl{
 	 * @param string $label
 	 * @param non-empty-list<string> $options
 	 * @param string|null $default
+	 * @param string|null $tooltip
 	 * @return self
 	 */
 	public static function dropdown(string $label, array $options, ?string $default = null, ?string $tooltip = null) : self{
@@ -66,6 +68,7 @@ final class FormControl{
 	 * @param string $label
 	 * @param non-empty-list<string> $options
 	 * @param int $default
+	 * @param string|null $tooltip
 	 * @return self
 	 */
 	public static function dropdownIndex(string $label, array $options, int $default = 0, ?string $tooltip = null) : self{
@@ -84,6 +87,7 @@ final class FormControl{
 	 * @param non-empty-list<string> $options
 	 * @param non-empty-list<TMapping> $mapping
 	 * @param TMapping|null $default
+	 * @param string|null $tooltip
 	 * @return self
 	 */
 	public static function dropdownMap(string $label, array $options, array $mapping, mixed $default = null, ?string $tooltip = null) : self{
@@ -114,6 +118,7 @@ final class FormControl{
 	 * @param string $label
 	 * @param string $placeholder
 	 * @param string $default
+	 * @param string|null $tooltip
 	 * @return self
 	 */
 	public static function input(string $label, string $placeholder = "", string $default = "", ?string $tooltip = null) : self{
@@ -140,6 +145,7 @@ final class FormControl{
 	 * @param float $max
 	 * @param float $step
 	 * @param float $default
+	 * @param string|null $tooltip
 	 * @return self
 	 */
 	public static function slider(string $label, float $min, float $max, float $step = 0.0, float $default = 0.0, ?string $tooltip = null) : self{
@@ -154,6 +160,7 @@ final class FormControl{
 	 * @param string $label
 	 * @param non-empty-list<string> $steps
 	 * @param string|null $default
+	 * @param string|null $tooltip
 	 * @return self
 	 */
 	public static function stepSlider(string $label, array $steps, ?string $default = null, ?string $tooltip = null) : self{
@@ -172,6 +179,7 @@ final class FormControl{
 	 *
 	 * @param string $label
 	 * @param bool $default
+	 * @param string|null $tooltip
 	 * @return self
 	 */
 	public static function toggle(string $label, bool $default = false, ?string $tooltip = null) : self{
