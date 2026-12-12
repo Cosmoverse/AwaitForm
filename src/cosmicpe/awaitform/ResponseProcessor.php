@@ -57,7 +57,10 @@ final class ResponseProcessor{
 	 * @return string
 	 */
 	private static function normalizeText(string|array $component) : string{
-		return is_string($component) ? "<P<{$component}>>" : "<" . implode(",", array_map(static fn($e) => isset($e["text"]) ? "P<{$e["text"]}>" : "T<{$e["translate"]}>", $component["rawtext"])) . ">";
+		return is_string($component) ? "<P<{$component}>>" : "<" . implode(",", array_map(
+			static fn($e) => isset($e["text"]) ? "P<{$e["text"]}>" : "T<{$e["translate"]}" . (isset($e["with"]) ? self::normalizeText($e["with"]) : "") . ">",
+			$component["rawtext"]
+		)) . ">";
 	}
 
 	/**

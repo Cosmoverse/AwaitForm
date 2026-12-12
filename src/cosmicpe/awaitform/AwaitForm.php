@@ -20,7 +20,7 @@ use function spl_object_id;
 /**
  * @template TResponseResult
  * @phpstan-type RawTextPlain array{text: string}
- * @phpstan-type RawTextTranslate array{translate: string, with?: array{rawtext: list<RawTextPlain>}}
+ * @phpstan-type RawTextTranslate array{translate: string, with?: array{rawtext: list<array<string, mixed>>}}
  * @phpstan-type RawText list<RawTextPlain|RawTextTranslate>
  * @phpstan-type RawTextOrString (RawText|string)
  */
@@ -72,7 +72,9 @@ final class AwaitForm implements Form{
 	 * @return RawTextTranslate
 	 */
 	public static function rawTextTranslate(string $content, array $with = []) : array{
-		return $with === [] ? ["translate" => $content] : ["translate" => $content, "with" => self::rawTextOrString(array_map(self::rawTextPlain(...), $with))];
+		return $with === [] ? ["translate" => $content] : ["translate" => $content, "with" => self::rawTextOrString(
+			array_map(static fn(string|array $arg) => is_string($arg) ? self::rawTextPlain($arg) : $arg, $with)
+		)];
 	}
 
 	/**
