@@ -6,12 +6,12 @@ namespace cosmicpe\awaitform;
 
 use InvalidArgumentException;
 use RuntimeException;
-use function array_fill;
 use function array_is_list;
-use function array_key_exists;
+use function array_map;
 use function assert;
 use function count;
 use function gettype;
+use function implode;
 use function is_array;
 use function is_bool;
 use function is_float;
@@ -21,6 +21,7 @@ use function is_string;
 /**
  * Validates and processes user responses for dialogs, forms, and menus.
  * @template TReturn the value returned post-processing.
+ * @phpstan-import-type RawText from AwaitForm
  */
 final class ResponseProcessor{
 
@@ -49,6 +50,14 @@ final class ResponseProcessor{
 		/** @var self<list<mixed>> $instance */
 		static $instance = new self(2);
 		return $instance;
+	}
+
+	/**
+	 * @param string|array{rawtext: RawText} $component
+	 * @return string
+	 */
+	private static function normalizeText(string|array $component) : string{
+		return is_string($component) ? "<P<{$component}>>" : "<" . implode(",", array_map(static fn($e) => isset($e["text"]) ? "P<{$e["text"]}>" : "T<{$e["translate"]}>", $component["rawtext"])) . ">";
 	}
 
 	/**
@@ -97,32 +106,31 @@ final class ResponseProcessor{
 						$value === null || throw new InvalidArgumentException("Unexpected response for {$request_data["type"]}, expected null");
 						break;
 					case "dropdown":
-						is_int($value) || throw new InvalidArgumentException("Unexpected response for {$request_data["type"]} {$request_data["text"]}, expected integer");
-						$value >= 0 || throw new InvalidArgumentException("Unexpected response for {$request_data["type"]} {$request_data["text"]}, value is negative");
-						$value < count($request_data["options"]) || throw new InvalidArgumentException("Unexpected response for {$request_data["type"]} {$request_data["text"]}, value exceeds range");
+						is_int($value) || throw new InvalidArgumentException("Unexpected response for {$request_data["type"]} " . self::normalizeText($request_data["text"]) . ", expected integer");
+						$value >= 0 || throw new InvalidArgumentException("Unexpected response for {$request_data["type"]} " . self::normalizeText($request_data["text"]) . ", value is negative");
+						$value < count($request_data["options"]) || throw new InvalidArgumentException("Unexpected response for {$request_data["type"]} " . self::normalizeText($request_data["text"]) . ", value exceeds range");
 						$response[$index] = match($tags[$index]["return"]){
 							"key" => $value,
-							"value" => $request_data["options"][$value],
 							"mapping" => $tags[$index]["mapping"][$value],
 							default => throw new RuntimeException("Unexpected dropdown return tag: {$tags[$index]["return"]}")
 						};
 						break;
 					case "input":
-						is_string($value) || throw new InvalidArgumentException("Unexpected response for {$request_data["type"]} {$request_data["text"]}, expected string");
+						is_string($value) || throw new InvalidArgumentException("Unexpected response for {$request_data["type"]} " . self::normalizeText($request_data["text"]) . ", expected string");
 						break;
 					case "slider":
-						is_int($value) || is_float($value) || throw new InvalidArgumentException("Unexpected response for {$request_data["type"]} {$request_data["text"]}, expected numeric");
-						$value >= $request_data["min"] || throw new InvalidArgumentException("Unexpected response for {$request_data["type"]} {$request_data["text"]}, expected value >= {$request_data["min"]}, got {$value}");
-						$value <= $request_data["max"] || throw new InvalidArgumentException("Unexpected response for {$request_data["type"]} {$request_data["text"]}, expected value <= {$request_data["max"]}, got {$value}");
+						is_int($value) || is_float($value) || throw new InvalidArgumentException("Unexpected response for {$request_data["type"]} " . self::normalizeText($request_data["text"]) . ", expected numeric");
+						$value >= $request_data["min"] || throw new InvalidArgumentException("Unexpected response for {$request_data["type"]} " . self::normalizeText($request_data["text"]) . ", expected value >= {$request_data["min"]}, got {$value}");
+						$value <= $request_data["max"] || throw new InvalidArgumentException("Unexpected response for {$request_data["type"]} " . self::normalizeText($request_data["text"]) . ", expected value <= {$request_data["max"]}, got {$value}");
 						break;
 					case "step_slider":
-						is_int($value) || throw new InvalidArgumentException("Unexpected response for {$request_data["type"]} {$request_data["text"]}, expected integer");
-						$value >= 0 || throw new InvalidArgumentException("Unexpected response for {$request_data["type"]} {$request_data["text"]}, value is negative");
-						$value < count($request_data["steps"]) || throw new InvalidArgumentException("Unexpected response for {$request_data["type"]} {$request_data["text"]}, value exceeds range");
+						is_int($value) || throw new InvalidArgumentException("Unexpected response for {$request_data["type"]} " . self::normalizeText($request_data["text"]) . ", expected integer");
+						$value >= 0 || throw new InvalidArgumentException("Unexpected response for {$request_data["type"]} " . self::normalizeText($request_data["text"]) . ", value is negative");
+						$value < count($request_data["steps"]) || throw new InvalidArgumentException("Unexpected response for {$request_data["type"]} " . self::normalizeText($request_data["text"]) . ", value exceeds range");
 						$response[$index] = $request_data["steps"][$value];
 						break;
 					case "toggle":
-						is_bool($value) || throw new InvalidArgumentException("Unexpected response for {$request_data["type"]} {$request_data["text"]}, expected boolean");
+						is_bool($value) || throw new InvalidArgumentException("Unexpected response for {$request_data["type"]} " . self::normalizeText($request_data["text"]) . ", expected boolean");
 						break;
 				}
 			}

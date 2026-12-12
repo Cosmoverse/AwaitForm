@@ -8,14 +8,24 @@ use Generator;
 use pocketmine\player\Player;
 use SOFe\AwaitGenerator\Await;
 
+/**
+ * @phpstan-import-type RawTextOrString from AwaitForm
+ */
 final class DialogWindow{
 
+	/**
+	 * @param PlayerManager $manager
+	 * @param RawTextOrString $title
+	 * @param RawTextOrString $content
+	 * @param RawTextOrString $button1
+	 * @param RawTextOrString $button2
+	 */
 	public function __construct(
 		readonly private PlayerManager $manager,
-		public string $title,
-		public string $content,
-		public string $button1,
-		public string $button2
+		public string|array $title,
+		public string|array $content,
+		public string|array $button1,
+		public string|array $button2
 	){}
 
 	/**
@@ -25,10 +35,10 @@ final class DialogWindow{
 	public function request(Player $player) : Generator{
 		return yield from $this->manager->sendPlayerForm($player, [
 			"type" => "modal",
-			"title" => $this->title,
-			"content" => $this->content,
-			"button1" => $this->button1,
-			"button2" => $this->button2
+			"title" => AwaitForm::rawTextOrString($this->title),
+			"content" => AwaitForm::rawTextOrString($this->content),
+			"button1" => AwaitForm::rawTextOrString($this->button1),
+			"button2" => AwaitForm::rawTextOrString($this->button2)
 		], ResponseProcessor::dialog());
 	}
 

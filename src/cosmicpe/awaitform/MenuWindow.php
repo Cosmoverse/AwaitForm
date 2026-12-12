@@ -8,22 +8,24 @@ use Generator;
 use pocketmine\player\Player;
 use pocketmine\utils\TextFormat;
 use SOFe\AwaitGenerator\Await;
+use function is_string;
 
 /**
  * @template TResult
+ * @phpstan-import-type RawTextOrString from AwaitForm
  */
 final class MenuWindow{
 
 	/**
 	 * @param PlayerManager $manager
-	 * @param string $title
-	 * @param string $content
+	 * @param RawTextOrString $title
+	 * @param RawTextOrString $content
 	 * @param list<array{MenuElement, TResult}> $elements
 	 */
 	public function __construct(
 		readonly private PlayerManager $manager,
-		public string $title,
-		public string $content,
+		public string|array $title,
+		public string|array $content,
 		public array $elements
 	){}
 
@@ -39,8 +41,9 @@ final class MenuWindow{
 		}
 		$response = yield from $this->manager->sendPlayerForm($player, [
 			"type" => "form",
-			"title" => TextFormat::RESET . $this->title, // bedrock consums initial formatting code, convenient for RPs that use custom markers
-			"content" => $this->content,
+			// bedrock consums initial formatting code, convenient for RPs that use custom markers
+			"title" => AwaitForm::rawTextOrString(is_string($this->title) ? TextFormat::RESET . $this->title : [["text" => TextFormat::RESET], ...$this->title]),
+			"content" => AwaitForm::rawTextOrString($this->content),
 			"elements" => $attributes[0]
 		], ResponseProcessor::menu(), $attributes[1]);
 		return $this->elements[$response][1];

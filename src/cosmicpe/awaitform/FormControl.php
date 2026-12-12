@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace cosmicpe\awaitform;
 
 use InvalidArgumentException;
+use function array_map;
 use function array_search;
 use function implode;
 
@@ -15,6 +16,8 @@ use function implode;
  * value in a specific form.
  *
  * @see AwaitForm::form()
+ * @phpstan-import-type RawText from AwaitForm
+ * @phpstan-import-type RawTextOrString from AwaitForm
  */
 final class FormControl{
 
@@ -28,16 +31,19 @@ final class FormControl{
 	}
 
 	/**
-	 * @param string $label
-	 * @param non-empty-list<string> $options
+	 * @param RawTextOrString $label
+	 * @param non-empty-list<RawTextOrString> $options
 	 * @param int $default
-	 * @param string|null $tooltip
+	 * @param RawTextOrString|null $tooltip
 	 * @param array $tags
 	 * @return self
 	 */
-	private static function dropdownGeneric(string $label, array $options, int $default, ?string $tooltip, array $tags = []) : self{
-		($default >= 0 && $default < count($options)) || throw new InvalidArgumentException("Default value index '{$default}' does not exist in options list: '" . implode(", ", $options) . "'");
-		return new self(["type" => "dropdown", "text" => $label, "options" => $options, "default" => $default, "tooltip" => $tooltip], $tags);
+	private static function dropdownGeneric(string|array $label, array $options, int $default, string|array|null $tooltip, array $tags = []) : self{
+		($default >= 0 && $default < count($options)) || throw new InvalidArgumentException("Default value index {$default} is out of range");
+		return new self([
+			"type" => "dropdown", "text" => AwaitForm::rawTextOrString($label), "options" => array_map(AwaitForm::rawTextOrString(...), $options),
+			"default" => $default, "tooltip" => $tooltip !== null ? AwaitForm::rawTextOrString($tooltip) : null
+		], $tags);
 	}
 
 	/**
@@ -45,33 +51,33 @@ final class FormControl{
 	 * $options, or null to select the first value in $options by default. Returns
 	 * one of the values from $options as response.
 	 *
-	 * @param string $label
-	 * @param non-empty-list<string> $options
-	 * @param string|null $default
-	 * @param string|null $tooltip
+	 * @param RawTextOrString $label
+	 * @param non-empty-list<RawTextOrString> $options
+	 * @param RawTextOrString|null $default
+	 * @param RawTextOrString|null $tooltip
 	 * @return self
 	 */
-	public static function dropdown(string $label, array $options, ?string $default = null, ?string $tooltip = null) : self{
+	public static function dropdown(string|array $label, array $options, string|array|null $default = null, string|array|null $tooltip = null) : self{
 		if($default === null){
 			$default_index = 0;
 		}else{
 			$default_index = array_search($default, $options, true);
-			$default_index !== false || throw new InvalidArgumentException("Default value '{$default}' does not exist in options list: '" . implode(", ", $options) . "'");
+			$default_index !== false || throw new InvalidArgumentException("Default value does not exist in options list");
 		}
-		return self::dropdownGeneric($label, $options, $default_index, $tooltip, ["return" => "value"]);
+		return self::dropdownGeneric($label, $options, $default_index, $tooltip, ["return" => "mapping", "mapping" => $options]);
 	}
 
 	/**
 	 * Creates a dropdown from a list of choices ($options). $default is an index of
 	 * $options. Returns index position of one of the values from $options as response.
 	 *
-	 * @param string $label
-	 * @param non-empty-list<string> $options
+	 * @param RawTextOrString $label
+	 * @param non-empty-list<RawTextOrString> $options
 	 * @param int $default
-	 * @param string|null $tooltip
+	 * @param RawTextOrString|null $tooltip
 	 * @return self
 	 */
-	public static function dropdownIndex(string $label, array $options, int $default = 0, ?string $tooltip = null) : self{
+	public static function dropdownIndex(string|array $label, array $options, int $default = 0, string|array|null $tooltip = null) : self{
 		return self::dropdownGeneric($label, $options, $default, $tooltip, ["return" => "key"]);
 	}
 
@@ -83,14 +89,14 @@ final class FormControl{
 	 * user response.
 	 *
 	 * @template TMapping
-	 * @param string $label
-	 * @param non-empty-list<string> $options
+	 * @param RawTextOrString $label
+	 * @param non-empty-list<RawTextOrString> $options
 	 * @param non-empty-list<TMapping> $mapping
 	 * @param TMapping|null $default
-	 * @param string|null $tooltip
+	 * @param RawTextOrString|null $tooltip
 	 * @return self
 	 */
-	public static function dropdownMap(string $label, array $options, array $mapping, mixed $default = null, ?string $tooltip = null) : self{
+	public static function dropdownMap(string|array $label, array $options, array $mapping, mixed $default = null, string|array|null $tooltip = null) : self{
 		if($default === null){
 			$default_index = 0;
 		}else{
@@ -103,11 +109,11 @@ final class FormControl{
 	/**
 	 * Creates a heading with a larger font size than normal text.
 	 *
-	 * @param string $label
+	 * @param RawTextOrString $label
 	 * @return self
 	 */
-	public static function header(string $label) : self{
-		return new self(["type" => "header", "text" => $label], ["readonly" => true]);
+	public static function header(string|array $label) : self{
+		return new self(["type" => "header", "text" => AwaitForm::rawTextOrString($label)], ["readonly" => true]);
 	}
 
 	/**
@@ -115,24 +121,28 @@ final class FormControl{
 	 * string may be supplied (such as "Enter text...") for display purpose. Returns the
 	 * raw value supplied in this field as response.
 	 *
-	 * @param string $label
-	 * @param string $placeholder
+	 * @param RawTextOrString $label
+	 * @param RawTextOrString $placeholder
 	 * @param string $default
-	 * @param string|null $tooltip
+	 * @param RawTextOrString|null $tooltip
 	 * @return self
 	 */
-	public static function input(string $label, string $placeholder = "", string $default = "", ?string $tooltip = null) : self{
-		return new self(["type" => "input", "text" => $label, "placeholder" => $placeholder, "default" => $default, "tooltip" => $tooltip]);
+	public static function input(string|array $label, string|array $placeholder = "", string $default = "", string|array|null $tooltip = null) : self{
+		return new self([
+			"type" => "input", "text" => AwaitForm::rawTextOrString($label),
+			"placeholder" => AwaitForm::rawTextOrString($placeholder), "default" => $default,
+			"tooltip" => $tooltip !== null ? AwaitForm::rawTextOrString($tooltip) : null
+		]);
 	}
 
 	/**
 	 * Creates a text box that display some given text.
 	 *
-	 * @param string $label
+	 * @param RawTextOrString $label
 	 * @return self
 	 */
-	public static function label(string $label) : self{
-		return new self(["type" => "label", "text" => $label], ["readonly" => true]);
+	public static function label(string|array $label) : self{
+		return new self(["type" => "label", "text" => AwaitForm::rawTextOrString($label)], ["readonly" => true]);
 	}
 
 	/**
@@ -140,16 +150,19 @@ final class FormControl{
 	 * pick a value in the specified range in increments of $step. Returns the float
 	 * value the slider points at.
 	 *
-	 * @param string $label
+	 * @param RawTextOrString $label
 	 * @param float $min
 	 * @param float $max
 	 * @param float $step
 	 * @param float $default
-	 * @param string|null $tooltip
+	 * @param RawTextOrString|null $tooltip
 	 * @return self
 	 */
-	public static function slider(string $label, float $min, float $max, float $step = 0.0, float $default = 0.0, ?string $tooltip = null) : self{
-		return new self(["type" => "slider", "text" => $label, "min" => $min, "max" => $max, "step" => $step, "default" => $default, "tooltip" => $tooltip]);
+	public static function slider(string|array $label, float $min, float $max, float $step = 0.0, float $default = 0.0, string|array|null $tooltip = null) : self{
+		return new self([
+			"type" => "slider", "text" => AwaitForm::rawTextOrString($label), "min" => $min, "max" => $max,
+			"step" => $step, "default" => $default, "tooltip" => $tooltip !== null ? AwaitForm::rawTextOrString($tooltip) : null
+		]);
 	}
 
 	/**
@@ -157,33 +170,39 @@ final class FormControl{
 	 * the user is presented a slider instead. Returns a value in $steps that the slider
 	 * points at.
 	 *
-	 * @param string $label
+	 * @param RawTextOrString $label
 	 * @param non-empty-list<string> $steps
 	 * @param string|null $default
-	 * @param string|null $tooltip
+	 * @param RawTextOrString|null $tooltip
 	 * @return self
 	 */
-	public static function stepSlider(string $label, array $steps, ?string $default = null, ?string $tooltip = null) : self{
+	public static function stepSlider(string|array $label, array $steps, string|null $default = null, string|array|null $tooltip = null) : self{
 		if($default === null){
 			$default_index = 0;
 		}else{
 			$default_index = array_search($default, $steps, true);
 			$default_index !== false || throw new InvalidArgumentException("Default value '{$default}' does not exist in steps list: '" . implode(", ", $steps) . "'");
 		}
-		return new self(["type" => "step_slider", "text" => $label, "steps" => $steps, "default" => $default_index, "tooltip" => $tooltip]);
+		return new self([
+			"type" => "step_slider", "text" => AwaitForm::rawTextOrString($label), "steps" => $steps,
+			"default" => $default_index, "tooltip" => $tooltip !== null ? AwaitForm::rawTextOrString($tooltip) : null
+		]);
 	}
 
 	/**
 	 * Creates a toggle checkbox initialized with a $default value. Returns a
 	 * boolean value representing whether the checkbox is checked/enabled.
 	 *
-	 * @param string $label
+	 * @param RawTextOrString $label
 	 * @param bool $default
-	 * @param string|null $tooltip
+	 * @param RawTextOrString|null $tooltip
 	 * @return self
 	 */
-	public static function toggle(string $label, bool $default = false, ?string $tooltip = null) : self{
-		return new self(["type" => "toggle", "text" => $label, "default" => $default, "tooltip" => $tooltip]);
+	public static function toggle(string|array $label, bool $default = false, string|array|null $tooltip = null) : self{
+		return new self([
+			"type" => "toggle", "text" => AwaitForm::rawTextOrString($label), "default" => $default,
+			"tooltip" => $tooltip !== null ? AwaitForm::rawTextOrString($tooltip) : null
+		]);
 	}
 
 	/**
@@ -191,7 +210,7 @@ final class FormControl{
 	 * Tags evaluate how return values from controls must be represented.
 	 * @see ResponseProcessor::process() for more details.
 	 *
-	 * @param (array{type: string, text: string}&array<string, mixed>) $data
+	 * @param (array{type: string, text: string|array{rawtext: RawText}}&array<string, mixed>) $data
 	 * @param array<string, mixed> $tags
 	 */
 	private function __construct(

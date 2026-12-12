@@ -13,10 +13,15 @@ use pocketmine\plugin\Plugin;
 use pocketmine\Server;
 use PrefixedLogger;
 use ReflectionClass;
+use function is_string;
 use function spl_object_id;
 
 /**
  * @template TResponseResult
+ * @phpstan-type RawTextPlain array{text: string}
+ * @phpstan-type RawTextTranslate array{translate: string}
+ * @phpstan-type RawText list<RawTextPlain|RawTextTranslate>
+ * @phpstan-type RawTextOrString (RawText|string)
  */
 final class AwaitForm implements Form{
 
@@ -49,31 +54,49 @@ final class AwaitForm implements Form{
 	}
 
 	/**
+	 * @param RawTextOrString $component
+	 * @return string|array{rawtext: RawText}
+	 */
+	public static function rawTextOrString(string|array $component) : string|array{
+		return is_string($component) ? $component : ["rawtext" => $component];
+	}
+
+	/** @return array{text: string} */
+	public static function rawTextPlain(string $content) : array{
+		return ["text" => $content];
+	}
+
+	/** @return array{translate: string} */
+	public static function rawTextTranslate(string $content) : array{
+		return ["translate" => $content];
+	}
+
+	/**
 	 * Creates a simple two-button dialogue window.
 	 *
-	 * @param string $title
-	 * @param string $content
-	 * @param string $button1
-	 * @param string $button2
+	 * @param RawTextOrString $title
+	 * @param RawTextOrString $content
+	 * @param RawTextOrString $button1
+	 * @param RawTextOrString $button2
 	 * @return DialogWindow
 	 */
-	public static function dialog(string $title, string $content, string $button1 = "gui.yes", string $button2 = "gui.no") : DialogWindow{
+	public static function dialog(string|array $title, string|array $content, string|array $button1 = "gui.yes", string|array $button2 = "gui.no") : DialogWindow{
 		return new DialogWindow(self::$player_manager ?? self::playerManagerNotFound(), $title, $content, $button1, $button2);
 	}
 
 	/**
 	 * Creates a customizable form using various form controls.
 	 * Returns user response mapped to respective $content keys.
-	 * @param string $title
+	 * @param RawTextOrString $title
 	 * @param array<TIndex, FormControl> $content
 	 * @param array{type: "url"|"path", data: string}|null $icon {@see FormWindow::pathIcon(), FormWindow::urlIcon()}
-	 * @param string|null $submit_button_text
+	 * @param RawTextOrString|null $submit_button_text
 	 * @return FormWindow<TIndex>
 	 * @see FormControl for more details.
 	 *
 	 * @template TIndex of string|int
 	 */
-	public static function form(string $title, array $content, ?array $icon = null, ?string $submit_button_text = null) : FormWindow{
+	public static function form(string|array $title, array $content, ?array $icon = null, string|array|null $submit_button_text = null) : FormWindow{
 		return new FormWindow(self::$player_manager ?? self::playerManagerNotFound(), $title, $content, $icon, $submit_button_text);
 	}
 
@@ -82,12 +105,12 @@ final class AwaitForm implements Form{
 	 * to user response.
 	 *
 	 * @template TIndex of string|int
-	 * @param string $title
-	 * @param string $content
+	 * @param RawTextOrString $title
+	 * @param RawTextOrString $content
 	 * @param array<TIndex, MenuElement> $elements
 	 * @return MenuWindow<TIndex>
 	 */
-	public static function menu(string $title, string $content, array $elements) : MenuWindow{
+	public static function menu(string|array $title, string|array $content, array $elements) : MenuWindow{
 		$values = [];
 		foreach($elements as $index => $button){
 			$values[] = [$button, $index];

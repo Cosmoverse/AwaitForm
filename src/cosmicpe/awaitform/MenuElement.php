@@ -4,6 +4,10 @@ declare(strict_types=1);
 
 namespace cosmicpe\awaitform;
 
+/**
+ * @phpstan-import-type RawText from AwaitForm
+ * @phpstan-import-type RawTextOrString from AwaitForm
+ */
 final class MenuElement{
 
 	public const BUTTON_IMAGE_TYPE_PATH = "path";
@@ -12,33 +16,33 @@ final class MenuElement{
 	/**
 	 * Creates a button with text and no image.
 	 *
-	 * @param string $text
+	 * @param RawTextOrString $text
 	 * @return self
 	 */
-	public static function button(string $text) : self{
-		return new self(["type" => "button", "text" => $text, "image" => null], ["interactable" => true]);
+	public static function button(string|array $text) : self{
+		return new self(["type" => "button", "text" => AwaitForm::rawTextOrString($text), "image" => null], ["interactable" => true]);
 	}
 
 	/**
 	 * Creates a button with text and an image path (game resources).
 	 *
-	 * @param string $text
+	 * @param RawTextOrString $text
 	 * @param non-empty-string $path
 	 * @return self
 	 */
-	public static function buttonWithImagePath(string $text, string $path) : self{
-		return new self(["type" => "button", "text" => $text, "image" => ["type" => self::BUTTON_IMAGE_TYPE_PATH, "data" => $path]], ["interactable" => true]);
+	public static function buttonWithImagePath(string|array $text, string $path) : self{
+		return new self(["type" => "button", "text" => AwaitForm::rawTextOrString($text), "image" => ["type" => self::BUTTON_IMAGE_TYPE_PATH, "data" => $path]], ["interactable" => true]);
 	}
 
 	/**
 	 * Creates a button with text and an image URL (HTTP source).
 	 *
-	 * @param string $text
+	 * @param RawTextOrString $text
 	 * @param non-empty-string $url
 	 * @return self
 	 */
-	public static function buttonWithImageUrl(string $text, string $url) : self{
-		return new self(["type" => "button", "text" => $text, "image" => ["type" => self::BUTTON_IMAGE_TYPE_URL, "data" => $url]], ["interactable" => true]);
+	public static function buttonWithImageUrl(string|array $text, string $url) : self{
+		return new self(["type" => "button", "text" => AwaitForm::rawTextOrString($text), "image" => ["type" => self::BUTTON_IMAGE_TYPE_URL, "data" => $url]], ["interactable" => true]);
 	}
 
 	/**
@@ -53,25 +57,25 @@ final class MenuElement{
 	/**
 	 * Creates a heading with a larger font size than normal text.
 	 *
-	 * @param string $label
+	 * @param RawTextOrString $label
 	 * @return self
 	 */
-	public static function header(string $label) : self{
-		return new self(["type" => "header", "text" => $label], ["interactable" => false]);
+	public static function header(string|array $label) : self{
+		return new self(["type" => "header", "text" => AwaitForm::rawTextOrString($label)], ["interactable" => false]);
 	}
 
 	/**
 	 * Creates a text box that display some given text.
 	 *
-	 * @param string $label
+	 * @param RawTextOrString $label
 	 * @return self
 	 */
-	public static function label(string $label) : self{
-		return new self(["type" => "label", "text" => $label], ["interactable" => false]);
+	public static function label(string|array $label) : self{
+		return new self(["type" => "label", "text" => AwaitForm::rawTextOrString($label)], ["interactable" => false]);
 	}
 
 	/**
-	 * @param array{type: string, text: string, image?: array{type: self::IMAGE_TYPE_*, data: non-empty-string}|null} $data
+	 * @param array{type: string, text: string|array{rawtext: RawText}, image?: array{type: self::IMAGE_TYPE_*, data: non-empty-string}|null} $data
 	 * @param array<string, mixed> $tags
 	 */
 	private function __construct(
